@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutor Asertivo · Comunicación profesional</title>
+  <style>
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-sidebar: #161b26;
+      --bg-sidebar-card: #1f2636;
+      --bg-surface: #ffffff;
+      --bg-user-bubble: #1e293b;
+      --bg-tutor-bubble: #ffffff;
+      --accent: #0f766e;
+      --accent-hover: #0d9488;
+      --accent-soft: #ccfbf1;
+      --accent-text: #115e59;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-sidebar: #e2e8f0;
+      --text-sidebar-muted: #94a3b8;
+      --border-light: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      line-height: 1.5;
+    }
+
+    /* Utilidades */
+    .hidden { display: none !important; }
+    svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+    /* Pantalla de ingreso */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+
+    .login-card {
+      background: var(--bg-surface);
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 32px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      border: 1px solid var(--border-light);
+    }
+
+    .login-logo {
+      max-width: 120px;
+      max-height: 72px;
+      object-fit: contain;
+      margin-bottom: 16px;
+    }
+
+    .login-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .login-subtitle {
+      font-size: 0.9rem;
+      color: var(--accent-text);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .notice-box {
+      background-color: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .login-form label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .login-form input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .login-form input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Layout principal */
+    #app-screen {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Barra lateral */
+    .sidebar {
+      width: 290px;
+      background-color: var(--bg-sidebar);
+      color: var(--text-sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      gap: 20px;
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+      z-index: 50;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-logo {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .sidebar-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sidebar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-sidebar {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--text-sidebar);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 0.2s;
+      text-align: left;
+    }
+
+    .btn-sidebar:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-sidebar.finish {
+      border-color: rgba(20, 184, 166, 0.4);
+      color: #5eead4;
+    }
+
+    .sidebar-card {
+      background-color: var(--bg-sidebar-card);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sidebar-card h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #5eead4;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topic-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-sidebar-muted);
+    }
+
+    .topic-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
+    .topic-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent-hover);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    /* Área principal */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+      background-color: var(--bg-app);
+    }
+
+    .chat-header {
+      background-color: var(--bg-surface);
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .header-greeting {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .header-course {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Contenedor de mensajes */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+
+    .message-row {
+      display: flex;
+      gap: 12px;
+      max-width: 82%;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .message-row.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .message-row.tutor {
+      align-self: flex-start;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bubble {
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      font-size: 0.93rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .message-row.tutor .bubble {
+      background-color: var(--bg-tutor-bubble);
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      border-top-left-radius: 4px;
+    }
+
+    .message-row.user .bubble {
+      background-color: var(--bg-user-bubble);
+      color: #ffffff;
+      border-top-right-radius: 4px;
+    }
+
+    .bubble p + p {
+      margin-top: 10px;
+    }
+
+    .source-tag {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--accent-text);
+      background-color: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Botones dentro de la burbuja */
+    .bubble-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .btn-inline {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-inline:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-quiz {
+      text-align: left;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-main);
+    }
+
+    .btn-quiz:hover:not(:disabled) {
+      border-color: var(--accent);
+      background-color: #f0fdfa;
+    }
+
+    .btn-quiz.correct {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+
+    .btn-quiz.incorrect {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+
+    /* Indicador escribiendo */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 6px 12px;
+    }
+
+    /* Tarjetas especiales (Resumen, Infografía, Cierre) */
+    .study-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .study-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--accent-soft);
+    }
+
+    .study-card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-print-card {
+      background: none;
+      border: 1px solid #cbd5e1;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-print-card:hover {
+      background-color: #f1f5f9;
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .summary-item {
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent);
+    }
+
+    .summary-item strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 2px;
+      font-size: 0.92rem;
+    }
+
+    .summary-item span {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Infografía tipo ruta */
+    .infographic-route {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .route-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      position: relative;
+    }
+
+    .route-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid var(--accent);
+      z-index: 2;
+    }
+
+    .route-content {
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      flex: 1;
+      border: 1px solid var(--border-light);
+    }
+
+    .route-content strong {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .route-content p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Zona inferior: Chips, Herramientas e Input */
+    .bottom-dock {
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
+      padding: 12px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background-color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .tools-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .tools-label {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .btn-tool {
+      background: none;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s;
+    }
+
+    .btn-tool:hover {
+      background-color: #f1f5f9;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      font-size: 0.93rem;
+      font-family: inherit;
+    }
+
+    .input-row input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Overlay móvil */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 40;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.open {
+        display: block;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .message-row {
+        max-width: 94%;
+      }
+
+      .chips-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .bottom-dock {
+        padding: 10px 14px 12px;
+      }
+
+      .chat-messages {
+        padding: 16px 14px;
+      }
+    }
+
+    /* Impresión */
+    @media print {
+      body {
+        height: auto;
+        overflow: visible;
+        background: #ffffff;
+      }
+      .sidebar, .bottom-dock, .menu-toggle, .bubble-actions, .btn-print-card {
+        display: none !important;
+      }
+      .main-area {
+        height: auto;
+        overflow: visible;
+      }
+      .chat-messages {
+        overflow: visible;
+        padding: 0;
+      }
+      .message-row {
+        max-width: 100%;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE INGRESO -->
+  <section id="login-screen">
+    <div class="login-card">
+      <img src="logo.png" alt="Logo" class="login-logo">
+      <h1 class="login-title">Tutor Asertivo</h1>
+      <p class="login-subtitle">Comunicación profesional</p>
+      <div class="notice-box">
+        Este tutor es un apoyo para practicar. Si tienes dudas, consulta a tu docente. No escribas datos personales.
+      </div>
+      <form id="login-form" class="login-form">
+        <label for="student-name">Escribe tu nombre para comenzar</label>
+        <input type="text" id="student-name" placeholder="Tu nombre..." autocomplete="off">
+        <button type="submit" id="btn-enter" class="btn-primary" disabled>
+          Ingresar
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- INTERFAZ DE CHAT -->
+  <section id="app-screen" class="hidden">
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <img src="logo.png" alt="Logo" class="sidebar-logo">
+        <span class="sidebar-title">Tutor Asertivo</span>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="btn-new-chat" class="btn-sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+          Nueva conversación
+        </button>
+        <button id="btn-finish" class="btn-sidebar finish">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          Finalizar
+        </button>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          ¿Qué puedes preguntarme?
+        </h3>
+        <ul class="topic-list">
+          <li><span class="topic-dot"></span><span>Comunicación asertiva</span></li>
+          <li><span class="topic-dot"></span><span>Estilo pasivo</span></li>
+          <li><span class="topic-dot"></span><span>Estilo agresivo</span></li>
+          <li><span class="topic-dot"></span><span>Diferencia entre ser asertivo y agresivo</span></li>
+          <li><span class="topic-dot"></span><span>Cómo empezar una conversación difícil</span></li>
+          <li><span class="topic-dot"></span><span>Hechos y juicios</span></li>
+          <li><span class="topic-dot"></span><span>Escucha activa y acuerdos verificables</span></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="chat-header">
+        <div class="header-left">
+          <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menú">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <div>
+            <div id="header-greeting" class="header-greeting">Hola</div>
+            <div class="header-course">Comunicación profesional · Comunicación asertiva</div>
+          </div>
+        </div>
+      </header>
+
+      <div id="chat-messages" class="chat-messages"></div>
+
+      <div class="bottom-dock">
+        <div id="chips-row" class="chips-row"></div>
+
+        <div class="tools-row">
+          <span class="tools-label">Herramientas:</span>
+          <button id="tool-summary" class="btn-tool">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            Resumen
+          </button>
+          <button id="tool-infographic" class="btn-tool">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            Infografía
+          </button>
+          <button id="tool-pdf" class="btn-tool">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Guardar PDF
+          </button>
+        </div>
+
+        <form id="chat-form" class="input-row">
+          <input type="text" id="chat-input" placeholder="Escribe tu consulta sobre comunicación asertiva..." autocomplete="off">
+          <button type="submit" class="btn-primary">
+            Enviar
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    // Base de conocimiento autorizada (Ficha 01, Ficha 02 y Material_Comunicacion_Asertiva.pdf)
+    const KNOWLEDGE_BASE = [
+      {
+        id: "asertiva",
+        chip: "Comunicación asertiva",
+        keywords: ["asertiva", "asertivo", "comunicacion", "necesidades", "limites", "respeto", "que es"],
+        title: "Comunicación asertiva",
+        explanation: "Consiste en expresar lo que uno necesita, piensa o siente de forma clara y directa, con respeto por uno mismo y por la otra persona. No es ser pasivo ni agresivo: es decir lo necesario sin dañar la relación.",
+        example: "Ejemplo en el trabajo: Pedir a un compañero que cumpla un plazo describiendo lo ocurrido, sin acusarlo.",
+        source: "Sección 2.3 · Estilo asertivo",
+        summary: "Expresar necesidades y límites con respeto propio y ajeno, describiendo hechos sin dañar la relación."
+      },
+      {
+        id: "pasivo",
+        chip: "Estilo pasivo",
+        keywords: ["pasivo", "pasiva", "callar", "ceder", "evitar", "no pasa nada"],
+        title: "Estilo pasivo",
+        explanation: "Consiste en evitar expresar lo que uno piensa, siente o necesita para no generar conflicto. La persona calla, cede o asume el problema del otro, lo que hace que el problema se repita y el equipo se sobrecargue.",
+        example: "Ejemplo en el trabajo: No mencionar que un compañero incumplió su parte y terminar haciéndola uno mismo.",
+        source: "Sección 2.1 · Estilo pasivo",
+        summary: "Evitar expresar lo que se piensa o necesita para no generar conflicto, asumiendo el problema del otro."
+      },
+      {
+        id: "agresivo",
+        chip: "Estilo agresivo",
+        keywords: ["agresivo", "agresiva", "imponer", "acusar", "siempre fallas", "nunca cumples"],
+        title: "Estilo agresivo",
+        explanation: "Consiste en imponer la propia postura sin respetar a la otra persona. Se acusa, se generaliza o se descalifica, provocando que el otro se ponga a la defensiva y deteriorando la relación.",
+        example: "Ejemplo en el trabajo: Decir «siempre fallas» delante de todo el equipo.",
+        source: "Sección 2.2 · Estilo agresivo",
+        summary: "Imponer la propia postura acusando o generalizando sin respetar al otro."
+      },
+      {
+        id: "diferencia",
+        chip: "¿En qué se diferencia de ser agresivo?",
+        keywords: ["diferencia", "agresivo y asertivo", "asertivo y agresivo", "directo", "hechos", "juicios"],
+        title: "Diferencia entre ser asertivo y agresivo",
+        explanation: "Ambos estilos son directos, pero la asertividad describe hechos concretos y respeta al otro, mientras que la agresión acusa, juzga o generaliza con palabras de alerta como «siempre» o «nunca».",
+        example: "Ejemplo en el trabajo: En lugar de decir «siempre llegas tarde» (juicio), decir «el reporte llegó después del plazo por tercera vez» (hecho).",
+        source: "Secciones 2.4 y 3 · Comparación, hechos y juicios",
+        summary: "La asertividad describe hechos y respeta al otro; la agresión acusa o generaliza."
+      },
+      {
+        id: "empezar",
+        chip: "¿Cómo empiezo una conversación difícil?",
+        keywords: ["empezar", "empiezo", "iniciar", "pasos", "conversacion dificil", "cuatro pasos", "acuerdo", "escuchar"],
+        title: "Cómo iniciar una conversación difícil (4 pasos)",
+        explanation: "Para iniciar una conversación difícil de forma asertiva sigue cuatro pasos: 1) Describe el hecho sin juicios; 2) Expresa el impacto en primera persona; 3) Escucha la versión del otro con preguntas abiertas; 4) Propón un acuerdo verificable.",
+        example: "Ejemplo en el trabajo: «Quisiera conversar contigo sobre el reporte semanal. Es la tercera vez que llega después del plazo y eso retrasó al equipo. ¿Qué está pasando? […] ¿Podemos acordar que lo envíes los viernes antes de las 12:00?».",
+        source: "Sección 4 · Cómo iniciar una conversación difícil",
+        summary: "Cuatro pasos: describir el hecho, expresar el impacto, escuchar al otro y proponer un acuerdo verificable."
+      }
+    ];
+
+    const EXAMPLES_BY_THEME = {
+      "Trabajo en equipo": {
+        situation: "Un compañero no entregó su parte del proyecto en la fecha acordada.",
+        response: "«Acordamos entregar el miércoles y tu parte no llegó. Sin ella no podemos cerrar el proyecto. ¿Qué pasó? ¿Puedes enviarla mañana antes de las 10:00?».",
+        why: "Es un buen ejemplo porque describe el hecho, expresa el impacto en el equipo, abre espacio a su versión y cierra con un acuerdo con fecha."
+      },
+      "Atención al cliente": {
+        situation: "Un cliente reclama en voz alta porque su pedido llegó incompleto.",
+        response: "«Entiendo su molestia: su pedido llegó incompleto. Revisemos juntos qué falta. Puedo enviarle los productos pendientes hoy antes de las 18:00. ¿Le parece bien?».",
+        why: "Es un buen ejemplo porque reconoce el hecho y la emoción del cliente sin juzgarlo, y propone una solución concreta y verificable."
+      },
+      "Vida académica": {
+        situation: "En un trabajo grupal, un integrante decide todo sin consultar al resto.",
+        response: "«En las dos últimas reuniones se tomaron decisiones sin votar y algunos no pudimos opinar. Me gustaría que todos participemos. ¿Qué te parece si votamos las decisiones importantes?».",
+        why: "Es un buen ejemplo porque describe lo ocurrido sin etiquetar a la persona y propone una forma concreta de trabajar."
+      },
+      "Vida cotidiana": {
+        situation: "Un familiar usa tus cosas sin pedirlas y no las devuelve.",
+        response: "«Ayer usaste mi cargador y no lo devolviste; hoy no pude cargar el celular. ¿Me lo pides antes de usarlo y lo dejas en mi escritorio?».",
+        why: "Es un buen ejemplo porque se centra en un hecho reciente, explica el impacto personal y pide un cambio concreto."
+      }
+    };
+
+    const QUIZZES = [
+      {
+        question: "Un compañero dice: «Nunca cumples nada». ¿Qué estilo de comunicación es?",
+        options: [
+          {
+            text: "Estilo agresivo: generaliza y acusa.",
+            correct: true,
+            feedback: "¡Correcto! Es estilo agresivo porque usa la palabra de alerta «nunca» para generalizar y acusar, en lugar de describir un hecho concreto."
+          },
+          {
+            text: "Estilo asertivo: es directo y claro.",
+            correct: false,
+            feedback: "No es correcto. Aunque es directo, ser directo no es lo mismo que ser asertivo: aquí hay un juicio y una generalización («nunca»), no un hecho."
+          },
+          {
+            text: "Estilo pasivo: evita el conflicto.",
+            correct: false,
+            feedback: "No es correcto. El estilo pasivo calla o cede; en cambio, «nunca cumples nada» ataca e impone."
+          }
+        ]
+      },
+      {
+        question: "«Entregaste tarde el informe; avísame la próxima vez». ¿Qué paso falta para que sea una apertura asertiva completa?",
+        options: [
+          {
+            text: "Escuchar la versión del otro y proponer un acuerdo verificable.",
+            correct: true,
+            feedback: "¡Exacto! Describir el hecho no basta: falta preguntar qué pasó para escuchar su versión y cerrar con un acuerdo concreto (qué, quién y cuándo)."
+          },
+          {
+            text: "Nada, ya describió el hecho con claridad.",
+            correct: false,
+            feedback: "No es suficiente. Describir el hecho es solo el primer paso; si no escuchas al otro, no conoces la causa del problema."
+          },
+          {
+            text: "Decirle que siempre entrega tarde para que entienda.",
+            correct: false,
+            feedback: "Eso convertiría el mensaje en estilo agresivo al usar una generalización («siempre»)."
+          }
+        ]
+      }
+    ];
+
+    const KEY_IDEAS = [
+      { title: "1. Tres estilos de comunicación", desc: "Pasivo (calla o cede), agresivo (acusa o impone) y asertivo (expresa con respeto propio y ajeno)." },
+      { title: "2. Describir hechos, no juicios", desc: "Indicar qué pasó, cuándo y cuántas veces, evitando etiquetas como «siempre» o «nunca»." },
+      { title: "3. Expresar el impacto", desc: "Explicar en primera persona («me», «nos», «al equipo») qué consecuencia tuvo la situación." },
+      { title: "4. Escuchar la versión del otro", desc: "Hacer preguntas abiertas («¿Qué pasó?»), parafrasear y no interrumpir." },
+      { title: "5. Cerrar con un acuerdo verificable", desc: "Definir un compromiso concreto que indique qué se hará, quién lo hará y cuándo." }
+    ];
+
+    // Estado de la sesión (solo en memoria mientras la página está abierta)
+    let studentName = "";
+    let reviewedTopics = new Set();
+    let currentTopic = KNOWLEDGE_BASE[0];
+    let quizIndex = 0;
+
+    // Elementos DOM
+    const loginScreen = document.getElementById("login-screen");
+    const appScreen = document.getElementById("app-screen");
+    const loginForm = document.getElementById("login-form");
+    const nameInput = document.getElementById("student-name");
+    const btnEnter = document.getElementById("btn-enter");
+    const headerGreeting = document.getElementById("header-greeting");
+    const chatMessages = document.getElementById("chat-messages");
+    const chipsRow = document.getElementById("chips-row");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebar-overlay");
+    const menuToggle = document.getElementById("menu-toggle");
+
+    // Activación del botón Ingresar
+    nameInput.addEventListener("input", () => {
+      btnEnter.disabled = nameInput.value.trim().length === 0;
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) return;
+      studentName = name;
+      headerGreeting.textContent = `Hola, ${studentName}`;
+      loginScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
+      renderChips();
+      startConversation();
+    });
+
+    // Menú móvil
+    menuToggle.addEventListener("click", () => {
+      sidebar.classList.add("open");
+      sidebarOverlay.classList.add("open");
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("open");
+      sidebarOverlay.classList.remove("open");
+    });
+
+    function closeMobileMenu() {
+      sidebar.classList.remove("open");
+      sidebarOverlay.classList.remove("open");
+    }
+
+    // Renderizar chips iniciales
+    function renderChips() {
+      chipsRow.innerHTML = "";
+      KNOWLEDGE_BASE.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.className = "chip";
+        btn.textContent = item.chip;
+        btn.addEventListener("click", () => handleTopicSelection(item));
+        chipsRow.appendChild(btn);
+      });
+    }
+
+    // Inicio de conversación
+    function startConversation() {
+      chatMessages.innerHTML = "";
+      reviewedTopics.clear();
+      addTutorMessage(
+        `<p>Hola, <strong>${escapeHtml(studentName)}</strong>. Soy tu <strong>Tutor Asertivo</strong>.</p>
+         <p>Este tutor es un apoyo para practicar. Si tienes dudas, consulta a tu docente. No escribas datos personales.</p>
+         <p>¿Por dónde quieres empezar? Puedes elegir un tema de los botones de abajo o escribir tu consulta.</p>`,
+        false
+      );
+    }
+
+    document.getElementById("btn-new-chat").addEventListener("click", () => {
+      closeMobileMenu();
+      startConversation();
+    });
+
+    // Mensajes en el chat
+    function addUserMessage(text) {
+      const row = document.createElement("div");
+      row.className = "message-row user";
+      row.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+      chatMessages.appendChild(row);
+      scrollToBottom();
+    }
+
+    function showTypingAndReply(callback) {
+      const typing = document.createElement("div");
+      typing.className = "typing-indicator";
+      typing.textContent = "Tutor Asertivo está escribiendo…";
+      chatMessages.appendChild(typing);
+      scrollToBottom();
+
+      setTimeout(() => {
+        typing.remove();
+        callback();
+      }, 450);
+    }
+
+    function addTutorMessage(htmlContent, includeFollowUps = true) {
+      const row = document.createElement("div");
+      row.className = "message-row tutor";
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = "TA";
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.innerHTML = htmlContent;
+
+      if (includeFollowUps) {
+        const actions = document.createElement("div");
+        actions.className = "bubble-actions";
+
+        const btnExample = createInlineBtn("Dame un ejemplo", () => askExampleTheme());
+        const btnQuiz = createInlineBtn("Compruébame", () => askQuiz());
+        const btnSummary = createInlineBtn("Resúmelo", () => summarizeCurrentTopic());
+
+        actions.append(btnExample, btnQuiz, btnSummary);
+        bubble.appendChild(actions);
+      }
+
+      row.append(avatar, bubble);
+      chatMessages.appendChild(row);
+      scrollToBottom();
+      return bubble;
+    }
+
+    function createInlineBtn(label, onClick) {
+      const btn = document.createElement("button");
+      btn.className = "btn-inline";
+      btn.textContent = label;
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    // Manejo de selección de tema
+    function handleTopicSelection(item) {
+      currentTopic = item;
+      reviewedTopics.add(item.title);
+      addUserMessage(item.chip);
+      showTypingAndReply(() => {
+        addTutorMessage(
+          `<p><strong>${item.title}</strong>, ${escapeHtml(studentName)}:</p>
+           <p>${item.explanation}</p>
+           <p>${item.example}</p>
+           <span class="source-tag">Fuente: ${item.source}</span>`
+        );
+      });
+    }
+
+    // Seguimiento: Dame un ejemplo
+    function askExampleTheme() {
+      showTypingAndReply(() => {
+        const bubble = addTutorMessage(
+          `<p>${escapeHtml(studentName)}, ¿en qué temática quieres ver un ejemplo aplicado?</p>`,
+          false
+        );
+        const actions = document.createElement("div");
+        actions.className = "bubble-actions";
+        Object.keys(EXAMPLES_BY_THEME).forEach((theme) => {
+          const btn = createInlineBtn(theme, () => showThemeExample(theme));
+          actions.appendChild(btn);
+        });
+        bubble.appendChild(actions);
+      });
+    }
+
+    function showThemeExample(theme) {
+      const ex = EXAMPLES_BY_THEME[theme];
+      reviewedTopics.add(`Ejemplo: ${theme}`);
+      addUserMessage(`Ejemplo en: ${theme}`);
+      showTypingAndReply(() => {
+        addTutorMessage(
+          `<p><strong>${theme}</strong> — Situación: ${ex.situation}</p>
+           <p><strong>Respuesta asertiva:</strong> ${ex.response}</p>
+           <p><strong>Por qué es un buen ejemplo:</strong> ${ex.why}</p>
+           <span class="source-tag">Fuente: Sección 8 · Ejemplos por temática</span>`
+        );
+      });
+    }
+
+    // Seguimiento: Compruébame
+    function askQuiz() {
+      const q = QUIZZES[quizIndex % QUIZZES.length];
+      quizIndex++;
+      showTypingAndReply(() => {
+        const bubble = addTutorMessage(
+          `<p><strong>Comprobación para ${escapeHtml(studentName)}:</strong> ${q.question}</p>`,
+          false
+        );
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "quiz-options";
+
+        const feedbackDiv = document.createElement("div");
+        feedbackDiv.style.marginTop = "10px";
+        feedbackDiv.style.fontSize = "0.88rem";
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "btn-quiz";
+          btn.textContent = opt.text;
+          btn.addEventListener("click", () => {
+            if (opt.correct) {
+              btn.classList.add("correct");
+              feedbackDiv.innerHTML = `<p style="color:#166534;"><strong>${opt.feedback}</strong></p>`;
+              Array.from(optionsDiv.children).forEach(b => b.disabled = true);
+            } else {
+              btn.classList.add("incorrect");
+              btn.disabled = true;
+              feedbackDiv.innerHTML = `<p style="color:#991b1b;">${opt.feedback} Puedes intentar con otra opción.</p>`;
+            }
+          });
+          optionsDiv.appendChild(btn);
+        });
+
+        bubble.appendChild(optionsDiv);
+        bubble.appendChild(feedbackDiv);
+        scrollToBottom();
+      });
+    }
+
+    // Seguimiento: Resúmelo
+    function summarizeCurrentTopic() {
+      showTypingAndReply(() => {
+        addTutorMessage(
+          `<p>En resumen, <strong>${escapeHtml(studentName)}</strong>, sobre <strong>${currentTopic.title}</strong>:</p>
+           <p>${currentTopic.summary}</p>
+           <span class="source-tag">Fuente: ${currentTopic.source}</span>`
+        );
+      });
+    }
+
+    // Herramientas: Resumen e Infografía
+    document.getElementById("tool-summary").addEventListener("click", () => {
+      reviewedTopics.add("Resumen de ideas clave");
+      showTypingAndReply(() => {
+        const row = document.createElement("div");
+        row.className = "message-row tutor";
+        row.innerHTML = `
+          <div class="avatar">TA</div>
+          <div class="study-card">
+            <div class="study-card-header">
+              <div class="study-card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                Resumen · 5 Ideas clave
+              </div>
+              <button class="btn-print-card" onclick="window.print()">Imprimir</button>
+            </div>
+            <div class="summary-list">
+              ${KEY_IDEAS.map(idea => `
+                <div class="summary-item">
+                  <strong>${idea.title}</strong>
+                  <span>${idea.desc}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        chatMessages.appendChild(row);
+        scrollToBottom();
+      });
+    });
+
+    document.getElementById("tool-infographic").addEventListener("click", () => {
+      reviewedTopics.add("Infografía: Ruta de la conversación asertiva");
+      const icons = [
+        `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
+        `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
+        `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`,
+        `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>`,
+        `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+      ];
+
+      showTypingAndReply(() => {
+        const row = document.createElement("div");
+        row.className = "message-row tutor";
+        row.innerHTML = `
+          <div class="avatar">TA</div>
+          <div class="study-card">
+            <div class="study-card-header">
+              <div class="study-card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                Infografía · Ruta de la comunicación asertiva
+              </div>
+              <button class="btn-print-card" onclick="window.print()">Imprimir</button>
+            </div>
+            <div class="infographic-route">
+              ${KEY_IDEAS.map((idea, idx) => `
+                <div class="route-step">
+                  <div class="route-icon">${icons[idx]}</div>
+                  <div class="route-content">
+                    <strong>${idea.title}</strong>
+                    <p>${idea.desc}</p>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        chatMessages.appendChild(row);
+        scrollToBottom();
+      });
+    });
+
+    document.getElementById("tool-pdf").addEventListener("click", () => {
+      window.print();
+    });
+
+    // Finalizar sesión
+    document.getElementById("btn-finish").addEventListener("click", () => {
+      closeMobileMenu();
+      const topicsArray = Array.from(reviewedTopics);
+      const listHtml = topicsArray.length > 0
+        ? `<ul style="margin: 10px 0 10px 18px; font-size:0.9rem;">${topicsArray.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul>`
+        : `<p style="font-size:0.9rem; color:#64748b;">Aún no revisaste un tema específico en esta sesión.</p>`;
+
+      showTypingAndReply(() => {
+        const row = document.createElement("div");
+        row.className = "message-row tutor";
+        row.innerHTML = `
+          <div class="avatar">TA</div>
+          <div class="study-card">
+            <div class="study-card-header">
+              <div class="study-card-title">Cierre de sesión</div>
+            </div>
+            <p>¡Buen trabajo, <strong>${escapeHtml(studentName)}</strong>!</p>
+            <p style="margin-top:6px;">Temas que revisaste hoy:</p>
+            ${listHtml}
+            <p style="margin-top:8px;">Recuerda aplicar los cuatro pasos en tu próxima conversación difícil. Si tienes dudas adicionales, consulta a tu docente.</p>
+          </div>
+        `;
+        chatMessages.appendChild(row);
+        scrollToBottom();
+      });
+    });
+
+    // Búsqueda por palabras clave en el input
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const query = chatInput.value.trim();
+      if (!query) return;
+      chatInput.value = "";
+      addUserMessage(query);
+
+      const normalized = query.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      let bestMatch = null;
+      let bestScore = 0;
+
+      KNOWLEDGE_BASE.forEach((item) => {
+        let score = 0;
+        item.keywords.forEach((kw) => {
+          if (normalized.includes(kw)) score++;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = item;
+        }
+      });
+
+      showTypingAndReply(() => {
+        if (bestMatch) {
+          currentTopic = bestMatch;
+          reviewedTopics.add(bestMatch.title);
+          addTutorMessage(
+            `<p><strong>${bestMatch.title}</strong>, ${escapeHtml(studentName)}:</p>
+             <p>${bestMatch.explanation}</p>
+             <p>${bestMatch.example}</p>
+             <span class="source-tag">Fuente: ${bestMatch.source}</span>`
+          );
+        } else {
+          addTutorMessage(
+            `<p>Lo siento, <strong>${escapeHtml(studentName)}</strong>, no encontré ese tema exacto en el material autorizado.</p>
+             <p>Puedes probar tocando alguno de los botones de abajo (como <em>Comunicación asertiva</em> o <em>¿Cómo empiezo una conversación difícil?</em>) o consultar directamente a tu docente.</p>`,
+            false
+          );
+        }
+      });
+    });
+
+    function scrollToBottom() {
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
